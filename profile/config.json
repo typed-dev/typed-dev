@@ -1,0 +1,111 @@
+{
+  "username": "typed-dev",
+  "name": "TYPED DEV",
+  "role": "Full-stack developer building CRMs, admin panels and large systems: Meet for video calls and Space QA for software testing",
+  "location": "",
+  "accent": "violet",
+  "photo": {
+    "file": "avatar.png",
+    "crop": [
+      75,
+      40,
+      330,
+      330
+    ],
+    "clearFromRow": 32
+  },
+  "about": [
+    {
+      "message": "build: Space QA, a workspace for testing teams",
+      "date": "today"
+    },
+    {
+      "message": "ship: Przeprowadzka24, online booking for a moving company",
+      "date": "Nov 2026"
+    },
+    {
+      "message": "ship: TradeX backend and web app",
+      "date": "Jun 2026"
+    },
+    {
+      "message": "init: joined GitHub",
+      "date": "2022"
+    }
+  ],
+  "stack": [
+    "TypeScript",
+    "JavaScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "NestJS",
+    "Tailwind CSS",
+    "Prisma",
+    "PostgreSQL",
+    "MySQL",
+    "Redis",
+    "Docker",
+    "Dokploy",
+    "Traefik Proxy",
+    "Grafana",
+    "Git"
+  ],
+  "projects": [
+    {
+      "name": "Space QA",
+      "url": "",
+      "description": "Assigns testers and their devices to rooms and collects bug reports.",
+      "language": "TypeScript",
+      "tags": [
+        "Next.js",
+        "NestJS",
+        "Prisma"
+      ]
+    },
+    {
+      "name": "Przeprowadzka24",
+      "url": "",
+      "description": "Website and order system for a moving company with live pricing.",
+      "language": "TypeScript",
+      "tags": [
+        "Next.js",
+        "NestJS",
+        "4 languages"
+      ]
+    },
+    {
+      "name": "TradeX",
+      "url": "",
+      "description": "Game script with its own API backend and web app.",
+      "language": "Lua",
+      "tags": [
+        "NestJS",
+        "PostgreSQL",
+        "Next.js"
+      ]
+    },
+    {
+      "name": "Meet",
+      "url": "",
+      "description": "Video calls in the browser and on desktop, with recording and noise suppression.",
+      "language": "TypeScript",
+      "tags": [
+        "LiveKit",
+        "Next.js",
+        "NestJS"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "icon": "GitHub",
+      "url": "https://github.com/typed-dev"
+    },
+    {
+      "label": "Telegram",
+      "icon": "Telegram",
+      "url": "https://t.me/typed_dev"
+    }
+  ]
+}
