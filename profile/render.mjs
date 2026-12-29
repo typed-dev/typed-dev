@@ -10,8 +10,6 @@ const readJson = async (p) => JSON.parse(await readFile(here(p)));
 const cfg = await readJson("config.json");
 const real = await readJson("data/github.json").catch(() => null);
 const gh = real ?? sampleData();
-const accent = process.env.ACCENT ?? cfg.accent;
-const outDir = process.env.OUT_DIR ?? "cards";
 
 const ACCENTS = {
   red: {
@@ -60,15 +58,23 @@ const CSS = `text{font-family:JBM,monospace;white-space:pre}
 @keyframes w{0%,30%{opacity:0}32%{opacity:.85}35%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.p,.d,.f,.n,.w,.g,.o{animation:none}}`;
 
-async function svg(t, w, h, title, body, { sample = false, bare = false } = {}) {
+// The gap lives inside the SVGs, so slots without whitespace add up to exactly 100%.
+const GAP = 10;
+function place(i, n) {
+  const slot = 1280 / n;
+  const w = slot - (GAP * (n - 1)) / n;
+  return { w, slot, left: i * (w + GAP - slot) };
+}
+
+async function svg(t, { w, slot, left }, h, title, body, { sample = false } = {}) {
   if (sample && !real) body += text(w - 24, 30, 14, t.dim, "Sample data", { anchor: "end" });
   const chars = [...new Set([...body.matchAll(/<text[^>]*>([^<]*)/g)].map((m) => m[1].replace(/&#(\d+);/g, (_, c) => String.fromCharCode(c))).join(""))].join("");
   const faces = chars && await Promise.all(fonts.map(async ([weight, buf]) => {
     const sub = await subsetFont(buf, chars, { targetFormat: "woff2" });
     return `@font-face{font-family:JBM;font-weight:${weight};src:url(data:font/woff2;base64,${sub.toString("base64")})}`;
   }));
-  const frame = bare ? "" : `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="16" fill="${t.card}" stroke="${t.border}" stroke-width="2"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img"><title>${esc(title)}</title><style>${faces ? faces.join("") : ""}${CSS}</style>${frame}${body}</svg>`;
+  const frame = `<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="16" fill="${t.card}" stroke="${t.border}" stroke-width="2"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r1(-left)} 0 ${r1(slot)} ${h}" width="${r1(slot)}" height="${h}" role="img"><title>${esc(title)}</title><style>${faces ? faces.join("") : ""}${CSS}</style>${frame}${body}</svg>`;
 }
 
 const GLYPHS = {
@@ -141,7 +147,7 @@ function header(t) {
   const y1 = y0 + 11 * step + 52;
   wrap(cfg.role, 52).forEach((l, i) => (out += text(835, y1 + i * 34, 24, t.text, l, { bold: true, anchor: "middle" })));
   if (cfg.location) out += text(835, y1 + 76, 18, t.dim, cfg.location, { anchor: "middle" });
-  return svg(t, 1280, 420, `${cfg.name}: ${cfg.role}`, out);
+  return svg(t, place(0, 1), 420, `${cfg.name}: ${cfg.role}`, out);
 }
 
 function about(t) {
@@ -157,7 +163,7 @@ function about(t) {
     g += text(184 + head.length * 12, y, 20, t.text, c.message) + text(1240, y, 18, t.dim, c.date, { anchor: "end" });
     out += anim("o", i * 0.4, g);
   });
-  return svg(t, 1280, h, "About me, as a git log", out);
+  return svg(t, place(0, 1), h, "About me, as a git log", out);
 }
 
 const iconByTitle = new Map(Object.values(icons).map((i) => [i.title, i.path]));
@@ -177,7 +183,7 @@ function stack(t) {
     out += anim("f", i * 0.06, `<rect x="${x}" y="${y}" width="143" height="143" rx="14" fill="${t.s[0]}"/>` +
       icon(name, x + 45.5, y + 28, 52, t.text) + text(x + 71.5, y + 116, 16, t.text, name, { anchor: "middle" }));
   });
-  return svg(t, 1280, 100 + rows * 151, `Stack: ${cfg.stack.join(", ")}`, out);
+  return svg(t, place(0, 1), 100 + rows * 151, `Stack: ${cfg.stack.join(", ")}`, out);
 }
 
 const DAY = 864e5;
@@ -198,10 +204,10 @@ function calendar() {
 }
 const cal = calendar();
 
-function stats(t) {
+function stats(t, at) {
   const items = [["commits", cal.total], ["PRs", gh.prs], ["issues", gh.issues], ["stars", gh.stars], ["repos", gh.repos]];
   const top = Math.log10(Math.max(...items.map((i) => i[1]), 9) + 1);
-  let out = prompt(t, "git stats", 32);
+  let out = prompt(t, "git stats");
   items.forEach(([label, n], i) => {
     const x = 40 + i * 114;
     const h = n ? Math.max(1, Math.round((Math.log10(n + 1) / top) * 11)) : 0;
@@ -212,10 +218,10 @@ function stats(t) {
     out += anim("p", i * 0.15 + h * 0.08, text(x + 41, 346 - h * 21, 22, t.text, n.toLocaleString("en-US"), { bold: true, anchor: "middle" }));
     out += text(x + 41, 386, 18, t.dim, label, { anchor: "middle" });
   });
-  return svg(t, 630, 410, `GitHub stats: ${items.map(([l, n]) => `${n} ${l}`).join(", ")}`, out, { sample: true });
+  return svg(t, at, 410, `GitHub stats: ${items.map(([l, n]) => `${n} ${l}`).join(", ")}`, out, { sample: true });
 }
 
-function languages(t) {
+function languages(t, at) {
   const all = Object.entries(gh.languages).sort((a, b) => b[1] - a[1]);
   const sum = all.reduce((n, l) => n + l[1], 0);
   const top = all.slice(0, 5);
@@ -226,16 +232,16 @@ function languages(t) {
   [...parts].sort((a, b) => b.exact % 1 - a.exact % 1).slice(0, left).forEach((p) => p.n++);
   const fills = [t.s[3], t.s[4], t.s[2], t.s[1], t.text, t.dim];
   const cells = parts.flatMap((p, i) => Array(p.n).fill(fills[i]));
-  let out = prompt(t, "cloc --languages", 32);
+  let out = prompt(t, "cloc --languages");
   cells.forEach((fill, i) => {
-    const at = [32 + (i % 10) * 30, 88 + Math.floor(i / 10) * 30, 27];
-    out += rect(...at, t.s[0]) + anim("p", i * 0.025, rect(...at, fill));
+    const square = [40 + (i % 10) * 30, 88 + Math.floor(i / 10) * 30, 27];
+    out += rect(...square, t.s[0]) + anim("p", i * 0.025, rect(...square, fill));
   });
   parts.forEach((p, i) => {
     const y = 116 + i * 48;
-    out += rect(356, y - 15, 17, fills[i]) + text(384, y, 18, t.text, p.name) + text(600, y, 18, t.dim, p.n ? `${p.n}%` : "<1%", { anchor: "end" });
+    out += rect(362, y - 15, 17, fills[i]) + text(390, y, 18, t.text, p.name) + text(at.w - 40, y, 18, t.dim, p.n ? `${p.n}%` : "<1%", { anchor: "end" });
   });
-  return svg(t, 630, 410, `Languages: ${parts.map((p) => `${p.name} ${p.n}%`).join(", ")}`, out, { sample: true });
+  return svg(t, at, 410, `Languages: ${parts.map((p) => `${p.name} ${p.n}%`).join(", ")}`, out, { sample: true });
 }
 
 const nice = (d) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
@@ -270,34 +276,34 @@ function streak(t) {
       const y = 54 + i * 80;
       out += text(950, y, 16, t.dim, label) + text(950, y + 28, 26, t.s[3], value, { bold: true }) + text(950, y + 48, 14, t.dim, dates);
     });
-  return svg(t, 1280, 296, `${total} commits in the last year, longest streak ${plural(longest.length)}`, out, { sample: true });
+  return svg(t, place(0, 1), 296, `${total} commits in the last year, longest streak ${plural(longest.length)}`, out, { sample: true });
 }
 
 function projectsHeading(t) {
   const rand = rng(3);
   let out = prompt(t, "ls projects/", 40, 48);
   for (const i of range(24)) out += anim("p", i * 0.05, rect(1240 - (24 - i) * 17, 33, 14, t.s[1 + Math.floor(rand() * 4)]));
-  return svg(t, 1280, 80, "Projects", out);
+  return svg(t, place(0, 1), 80, "Projects", out);
 }
 
 const projectAlt = (p) => [p.name, p.description].filter(Boolean).join(": ");
 
-function project(t, p) {
-  let out = anim("p", 0, rect(32, 34, 18, t.s[3])) + text(62, 51, 24, t.text, p.name, { bold: true });
-  if (p.description) wrap(p.description, 46).slice(0, 3).forEach((l, i) => (out += text(32, 92 + i * 28, 19, t.dim, l)));
-  let x = 32;
+function project(t, at, p) {
+  let out = anim("p", 0, rect(40, 34, 18, t.s[3])) + text(70, 51, 24, t.text, p.name, { bold: true });
+  if (p.description) wrap(p.description, 46).slice(0, 3).forEach((l, i) => (out += text(40, 92 + i * 28, 19, t.dim, l)));
+  let x = 40;
   p.tags?.forEach((tag, i) => {
     const w = tag.length * 9.6 + 24;
     out += anim("p", 0.4 + i * 0.15, `<rect x="${x}" y="150" width="${w}" height="32" rx="8" fill="${t.s[0]}"/>` + text(x + w / 2, 172, 16, t.text, tag, { anchor: "middle" }));
     x += w + 10;
   });
-  if (p.language) out += rect(32, 200, 15, LANG[p.language] ?? t.dim) + text(56, 213, 17, t.text, p.language);
-  return svg(t, 630, 236, projectAlt(p), out);
+  if (p.language) out += rect(40, 200, 15, LANG[p.language] ?? t.dim) + text(64, 213, 17, t.text, p.language);
+  return svg(t, at, 236, projectAlt(p), out);
 }
 
-function link(t, l) {
-  const x = (300 - (32 + 12 + l.label.length * 13.2)) / 2;
-  return svg(t, 300, 84, l.label, anim("p", 0, icon(l.icon, x, 26, 32, t.s[3])) + text(x + 44, 50, 22, t.text, l.label, { bold: true }));
+function link(t, at, l) {
+  const x = (at.w - (32 + 12 + l.label.length * 13.2)) / 2;
+  return svg(t, at, 84, l.label, anim("p", 0, icon(l.icon, x, 26, 32, t.s[3])) + text(x + 44, 50, 22, t.text, l.label, { bold: true }));
 }
 
 function footer(t) {
@@ -306,7 +312,7 @@ function footer(t) {
     const at = [40 + i * 17.15, 80, 15];
     out += rect(...at, t.s[0]) + anim("p", i * 0.035, rect(...at, t.s[2 + Math.floor((i / 70) * 3)]));
   }
-  return svg(t, 1280, 150, "git push origin main: Everything up-to-date", out + anim("o", 2.6, text(40, 128, 18, t.dim, "Everything up-to-date")));
+  return svg(t, place(0, 1), 150, "git push origin main: Everything up-to-date", out + anim("o", 2.6, text(40, 128, 18, t.dim, "Everything up-to-date")));
 }
 
 function sampleData() {
@@ -316,27 +322,27 @@ function sampleData() {
 }
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const cards = [
-  ["header", header, "100%", `${cfg.name}: ${cfg.role}`], ["about", about, "100%", "About me"],
-  ["stack", stack, "100%", `Stack: ${cfg.stack.join(", ")}`], ["stats", stats, "49%", "GitHub stats"],
-  ["languages", languages, "49%", "Languages"], ["streak", streak, "100%", "Commits in the last year"],
-  ["projects", projectsHeading, "100%", "Projects"],
-  ...cfg.projects.map((p) => [`project-${slug(p.name)}`, (t) => project(t, p), "49%", projectAlt(p), p.url]),
-  ...cfg.links.filter((l) => l.url || process.env.DRAFT_LINKS).map((l) => [`link-${slug(l.label)}`, (t) => link(t, l), "23%", l.label, l.url]),
-  ["footer", footer, "100%", "git push origin main: Everything up-to-date"],
-];
+const links = cfg.links.filter((l) => l.url);
+const pairs = Array.from({ length: Math.ceil(cfg.projects.length / 2) }, (_, i) => cfg.projects.slice(i * 2, i * 2 + 2));
+const rows = [
+  [["header", header, `${cfg.name}: ${cfg.role}`]],
+  [["about", about, "About me"]],
+  [["stack", stack, `Stack: ${cfg.stack.join(", ")}`]],
+  [["stats", stats, "GitHub stats"], ["languages", languages, "Languages"]],
+  [["streak", streak, "Commits in the last year"]],
+  [["projects", projectsHeading, "Projects"]],
+  ...pairs.map((pair) => pair.map((p) => [`project-${slug(p.name)}`, (t, at) => project(t, at, p), projectAlt(p), p.url])),
+  links.map((l) => [`link-${slug(l.label)}`, (t, at) => link(t, at, l), l.label, l.url]),
+  [["footer", footer, "git push origin main: Everything up-to-date"]],
+].filter((row) => row.length);
 
-await mkdir(here(`${outDir}/`), { recursive: true });
-await Promise.all(cards.flatMap(([id, draw]) => ["light", "dark"].map(async (mode) =>
-  writeFile(here(`${outDir}/${id}-${mode}.svg`), await draw(ACCENTS[accent][mode])))));
+await mkdir(here("cards/"), { recursive: true });
+await Promise.all(rows.flatMap((row) => row.flatMap(([id, draw], i) => ["light", "dark"].map(async (mode) =>
+  writeFile(here(`cards/${id}-${mode}.svg`), await draw(ACCENTS[cfg.accent][mode], place(i, row.length)))))));
 
-let md = "", previous;
-for (const [id, , width, alt, url] of cards) {
-  const pic = `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${id}-dark.svg"><img src="./profile/cards/${id}-light.svg" width="${width}" alt="${esc(alt)}"></picture>`;
-  if (previous) md += previous === width && width !== "100%" ? "\n" : width === "100%" || previous === "100%" ? "\n<br>\n" : "\n";
-  md += url ? `<a href="${esc(url)}">${pic}</a>` : pic;
-  previous = width;
-}
-if (outDir === "cards") await writeFile(here("../README.md"), `<div align="center">\n\n${md}\n\n</div>\n`);
-await writeFile(here(`${outDir}/order.json`), JSON.stringify(cards.map(([id, , width]) => [id, width])));
-console.log(`${cards.length * 2} SVGs, accent ${accent}`);
+const md = rows.map((row) => row.map(([id, , alt, url]) => {
+  const pic = `<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/${id}-dark.svg"><img src="./profile/cards/${id}-light.svg" width="${r1(100 / row.length)}%" alt="${esc(alt)}"></picture>`;
+  return url ? `<a href="${esc(url)}">${pic}</a>` : pic;
+}).join("")).join("\n<br>\n");
+await writeFile(here("../README.md"), `<div align="center">\n\n${md}\n\n</div>\n`);
+console.log(`${rows.flat().length * 2} SVGs, accent ${cfg.accent}`);
