@@ -4,7 +4,7 @@
 <br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg"><img src="./profile/cards/about-light.svg" width="100%" alt="About me"></picture>
 <br>
-<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg"><img src="./profile/cards/stack-light.svg" width="100%" alt="Stack: TypeScript, JavaScript, React, Next.js, Node.js, NestJS, Tailwind CSS, Prisma, PostgreSQL, MySQL, Redis, Docker, Dokploy, Traefik Proxy, Grafana, Git"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg"><img src="./profile/cards/stack-light.svg" width="100%" alt="Stack: TypeScript, JavaScript, React, Next.js, Solid, Turborepo, Tailwind CSS, Sass, Node.js, NestJS, Bun, Go, Zod, Socket.io, Prisma, React Query, PostgreSQL, MySQL, Redis, LiveKit, WebRTC, Electron, Vite, Sentry, Docker, Dokploy, Traefik Proxy, Cloudflare, NGINX, Grafana, Prometheus, Git"></picture>
 <br>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg"><img src="./profile/cards/stats-light.svg" width="49%" alt="GitHub stats"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg"><img src="./profile/cards/languages-light.svg" width="49%" alt="Languages"></picture>

@@ -174,7 +174,7 @@ function stack(t) {
   let out = prompt(t, "ls stack/");
   cfg.stack.forEach((name, i) => {
     const x = 40 + (i % 8) * 151, y = 84 + Math.floor(i / 8) * 151;
-    out += anim("f", i * 0.1, `<rect x="${x}" y="${y}" width="143" height="143" rx="14" fill="${t.s[0]}"/>` +
+    out += anim("f", i * 0.06, `<rect x="${x}" y="${y}" width="143" height="143" rx="14" fill="${t.s[0]}"/>` +
       icon(name, x + 45.5, y + 28, 52, t.text) + text(x + 71.5, y + 116, 16, t.text, name, { anchor: "middle" }));
   });
   return svg(t, 1280, 100 + rows * 151, `Stack: ${cfg.stack.join(", ")}`, out);
