@@ -332,7 +332,8 @@ const rows = [
   [["streak", streak, "Commits in the last year"]],
   [["projects", projectsHeading, "Projects"]],
   ...pairs.map((pair) => pair.map((p) => [`project-${slug(p.name)}`, (t, at) => project(t, at, p), projectAlt(p), p.url])),
-  links.map((l) => [`link-${slug(l.label)}`, (t, at) => link(t, at, l), l.label, l.url]),
+  // The count in the name changes the URL with the width, so browsers never mix cached sizes in one row.
+  links.map((l) => [`link-${links.length}-${slug(l.label)}`, (t, at) => link(t, at, l), l.label, l.url]),
   [["footer", footer, "git push origin main: Everything up-to-date"]],
 ].filter((row) => row.length);
 
