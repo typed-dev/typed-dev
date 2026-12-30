@@ -20,6 +20,10 @@
       "date": "today"
     },
     {
+      "message": "ship: open-source agent skills for servers, backups and git",
+      "date": "Dec 2026"
+    },
+    {
       "message": "ship: Przeprowadzka24, online booking for a moving company",
       "date": "Nov 2026"
     },
@@ -67,6 +71,50 @@
     "Git"
   ],
   "projects": [
+    {
+      "name": "breachpath",
+      "url": "https://github.com/typed-dev/breachpath",
+      "description": "Finds the realistic ways into your server and closes them without locking you out.",
+      "language": "Shell",
+      "tags": [
+        "Agent skill",
+        "CLI",
+        "Security"
+      ]
+    },
+    {
+      "name": "wasihacked",
+      "url": "https://github.com/typed-dev/wasihacked",
+      "description": "Checks a server for signs of a break-in without changing it.",
+      "language": "Shell",
+      "tags": [
+        "Agent skill",
+        "CLI",
+        "Forensics"
+      ]
+    },
+    {
+      "name": "will-it-restore",
+      "url": "https://github.com/typed-dev/will-it-restore",
+      "description": "Test-restores your backup and checks it against what your code expects.",
+      "language": "Python",
+      "tags": [
+        "Agent skill",
+        "CLI",
+        "Docker"
+      ]
+    },
+    {
+      "name": "gitstellation",
+      "url": "https://github.com/typed-dev/gitstellation",
+      "description": "Turns any repository's git history into a cinematic trailer in six styles.",
+      "language": "JavaScript",
+      "tags": [
+        "Agent skill",
+        "Claude Code",
+        "ffmpeg"
+      ]
+    },
     {
       "name": "Space QA",
       "url": "",
@@ -122,6 +170,11 @@
       "label": "Telegram",
       "icon": "Telegram",
       "url": "https://t.me/typed_dev"
+    },
+    {
+      "label": "dev.typed@gmail.com",
+      "icon": "Email",
+      "url": "mailto:dev.typed@gmail.com"
     }
   ]
 }

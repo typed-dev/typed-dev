@@ -21,7 +21,7 @@ const ACCENTS = {
     dark: { card: "#0E0916", border: "#251A38", text: "#F6F1FD", dim: "#9C8DB3", s: ["#1C122B", "#3B1A6B", "#6227B0", "#8B3DF0", "#B98AFF"] },
   },
 };
-const LANG = { TypeScript: "#3178c6", JavaScript: "#f1e05a", Lua: "#5b6ee1", Python: "#3572A5" };
+const LANG = { TypeScript: "#3178c6", JavaScript: "#f1e05a", Lua: "#5b6ee1", Python: "#3572A5", Shell: "#89e051" };
 const LOOP = 12;
 
 const require = createRequire(import.meta.url);
